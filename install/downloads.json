@@ -1,0 +1,94 @@
+{
+  "node": {
+    "file": "node.zip",
+    "urls": [
+      "https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip"
+    ],
+    "sha256": "97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc"
+  },
+  "blender": {
+    "file": "blender.zip",
+    "urls": [
+      "https://download.blender.org/release/Blender4.5/blender-4.5.18-windows-x64.zip"
+    ],
+    "sha256": "a30713554b8fe83e92114d7792a75cbc5204333b6edd886852c82195572a6c34"
+  },
+  "browser": {
+    "file": "chrome.zip",
+    "urls": [
+      "https://remotion.media/chromium-headless-shell-win-x64-158.0.8127.2.zip?clear"
+    ],
+    "sha256": "58afb19b136b32c36a9b879cedde3d8a05d0f5cfb2e60b6f17b7c0301e10299a"
+  },
+  "ffmpeg": {
+    "file": "ffmpeg-2.zip",
+    "urls": [
+      "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip",
+      "https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.1-essentials_build.zip"
+    ],
+    "sha256": "b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd"
+  },
+  "dvisvgm": {
+    "file": "dvisvgm.windows.r77973.tar.xz",
+    "urls": [
+      "https://mirror.ctan.org/systems/texlive/tlnet/archive/dvisvgm.windows.r77973.tar.xz",
+      "https://mirrors.tuna.tsinghua.edu.cn/CTAN/systems/texlive/tlnet/archive/dvisvgm.windows.r77973.tar.xz",
+      "https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2026/tlnet-final/archive/dvisvgm.windows.r77973.tar.xz"
+    ],
+    "sha256": "e30ff1445a132120bd5c2323b46611843dafa7d05f70225254fb37604542ee3c"
+  },
+  "tex": {
+    "file": "tiny.exe",
+    "urls": [
+      "https://api.github.com/repos/rstudio/tinytex-releases/releases/assets/831759359",
+      "https://github.com/rstudio/tinytex-releases/releases/download/v2026.12.04/TinyTeX-windows-v2026.12.04.exe"
+    ],
+    "sha256": "4637f6112755e605ff26c2144e64b3e2642148d9d294838e493ab812c047811b",
+    "accept": "application/octet-stream"
+  },
+  "barlowcondensed": {
+    "file": "barlowcondensed.font",
+    "urls": [
+      "https://api.github.com/repos/google/fonts/git/blobs/9df66576492bee4bd0559066825472808fa98adc",
+      "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/barlowcondensed/BarlowCondensed-SemiBold.ttf"
+    ],
+    "sha256": "7b619d14bc2327509a9ef32b0890f709626f7ecc9ff61191c2a4314c5499d2d9",
+    "accept": "application/vnd.github.raw+json"
+  },
+  "ibmplexmono": {
+    "file": "ibmplexmono.font",
+    "urls": [
+      "https://api.github.com/repos/google/fonts/git/blobs/0c9770d5183ba60dc4350d3e011b782a320761ae",
+      "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/ibmplexmono/IBMPlexMono-Regular.ttf"
+    ],
+    "sha256": "6a3412f058c7d8dfd9170c41e85ade48e5156ecb89356110ca57a0a27734af46",
+    "accept": "application/vnd.github.raw+json"
+  },
+  "spacegrotesk": {
+    "file": "spacegrotesk.font",
+    "urls": [
+      "https://api.github.com/repos/google/fonts/git/blobs/a1b2e6c26093066510a31147e7aec9abdc8d6c5e",
+      "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf"
+    ],
+    "sha256": "acad6de1fc93436f5c0f1f4137751ef04f1aea3063e7036535970ffcfbd79f72",
+    "accept": "application/vnd.github.raw+json"
+  },
+  "notosanssc": {
+    "file": "notosanssc.font",
+    "urls": [
+      "https://api.github.com/repos/google/fonts/git/blobs/fb0637bafbcd804fe32152370a1225990745b4bc",
+      "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf"
+    ],
+    "sha256": "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da",
+    "accept": "application/vnd.github.raw+json"
+  },
+  "fraunces": {
+    "file": "fraunces.font",
+    "urls": [
+      "https://api.github.com/repos/google/fonts/git/blobs/8210f9488d3c732359a9292dd09aca3f2bae830e",
+      "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/fraunces/Fraunces%5BSOFT,WONK,opsz,wght%5D.ttf"
+    ],
+    "sha256": "177ff6c0f14e5550a3c624247cd1189611d4eb65d000b14944c63d967958abbb",
+    "accept": "application/vnd.github.raw+json"
+  }
+}

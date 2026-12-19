@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>时间线 · Video Director</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="editor.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><i></i><i></i><i></i></div>
+      <strong>Video Director</strong>
+      <div class="rule"></div>
+      <button id="open" data-icon="folder" title="打开本地 project.json">打开工程</button>
+      <button id="new" data-icon="plus" title="选择空目录新建工程">新建</button>
+      <div class="spacer"></div>
+      <span id="state" role="status"></span>
+      <button id="save" class="secondary" data-icon="save" title="保存 Ctrl+S">保存</button>
+      <button id="render" class="primary" data-icon="export">导出视频</button>
+    </header>
+    <main>
+      <aside class="library">
+        <div class="heading">
+          <h2>镜头</h2>
+          <span class="count" id="count"></span>
+          <div class="spacer"></div>
+          <button id="add" data-icon="plus" title="复制本地视频或图片到工程">素材</button>
+        </div>
+        <div id="shots" aria-label="镜头列表"></div>
+        <button id="all" class="secondary" data-icon="layers">生成全部预览</button>
+      </aside>
+      <section class="monitor">
+        <div class="heading">
+          <h1 id="title">时间线</h1>
+          <div class="spacer"></div>
+          <span id="format"></span>
+        </div>
+        <div class="screen">
+          <div id="frame">
+            <video playsinline muted id="viewer" preload="auto"></video>
+            <span id="subtitle"></span>
+          </div>
+          <div id="blank">
+            <p id="hint">正在读取工程…</p>
+            <button id="preview" class="secondary" data-icon="play">生成镜头预览</button>
+          </div>
+        </div>
+        <div class="transport">
+          <div class="time"><span id="now">00:00:00</span><span id="end"></span></div>
+          <div class="controls">
+            <button id="prev" data-icon="prev" title="上个镜头"></button>
+            <button id="play" data-icon="play" title="播放 / 暂停（空格）"></button>
+            <button id="next" data-icon="next" title="下个镜头"></button>
+          </div>
+          <div class="controls right">
+            <button id="cc" aria-pressed="true" data-icon="cc" title="显示预览字幕"></button>
+            <button id="fullscreen" data-icon="full" title="全屏"></button>
+          </div>
+        </div>
+      </section>
+      <aside class="inspector">
+        <div class="heading">
+          <h2>镜头属性</h2>
+          <div class="spacer"></div>
+          <span id="index"></span>
+        </div>
+        <fieldset id="fields">
+          <div class="row"><strong id="name"></strong><span id="engine"></span></div>
+          <div id="filename" class="muted"></div>
+          <div class="block">
+            <div class="row">
+              <h3>镜头时长</h3>
+              <span class="muted" id="timing"></span>
+            </div>
+            <div class="pair">
+              <label
+                ><input type="number" id="seconds" step="0.01" min="0.001" aria-label="秒" />秒</label
+              >
+              <label><input type="number" id="frames" step="1" min="1" aria-label="帧" />帧</label>
+            </div>
+          </div>
+          <div class="block">
+            <div class="row">
+              <h3>字幕</h3>
+              <button id="split" data-icon="plus" title="在空白时段添加字幕或平分末条">分段</button>
+            </div>
+            <textarea rows="3" id="caption" placeholder="输入整段字幕" aria-label="整段字幕"></textarea>
+            <div id="cues"></div>
+            <p class="muted" id="captionInfo">字幕随镜头移动，默认导出为 SRT。</p>
+          </div>
+          <div class="pair move">
+            <button id="left" class="secondary" data-icon="left">前移</button>
+            <button id="right" class="secondary" data-icon="right">后移</button>
+          </div>
+        </fieldset>
+      </aside>
+    </main>
+    <section class="timeline">
+      <div class="toolbar">
+        <h2>时间线</h2>
+        <div class="rule"></div>
+        <button id="undo" data-icon="undo" title="撤销 Ctrl+Z"></button>
+        <button id="redo" data-icon="redo" title="重做 Ctrl+Shift+Z"></button>
+        <span class="muted tip">拖动镜头排序，拖右边缘调整时长</span>
+        <div class="spacer"></div>
+        <button id="minus" data-icon="minus" title="缩小"></button>
+        <input type="range" min="1" max="5" step=".1" value="1" aria-label="时间线缩放" id="zoom" />
+        <button id="plus" data-icon="plus" title="放大"></button>
+        <button id="fit" data-icon="fit" title="适应窗口"></button>
+      </div>
+      <div class="tracks">
+        <div class="labels">
+          <div data-icon="video">画面</div>
+          <div data-icon="cc">字幕</div>
+        </div>
+        <div id="viewport">
+          <div id="strip">
+            <div id="ruler" title="单击或拖动定位"></div>
+            <div id="clips"></div>
+            <div id="captions"></div>
+            <div id="head"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <footer><span id="status" role="status">连接本地工程…</span><span id="audio"></span></footer>
+    <dialog id="dialog">
+      <form method="dialog">
+        <h2 id="dialogTitle">导出视频</h2>
+        <p id="message"></p>
+        <section id="options">
+          <label><input type="checkbox" id="burn" /> 另存一份带画面字幕的视频</label>
+          <label><input type="checkbox" id="cpu" /> 只用 CPU 渲染</label>
+        </section>
+        <div id="downloads"></div>
+        <div class="row">
+          <div class="spacer"></div>
+          <button value="cancel" class="secondary">关闭</button>
+          <button value="ok" class="primary" id="ok">确认</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Video Director · 视频导演"
+  short_description: "把网站、项目、文章和数据制成可编辑的演示、宣传片与科普视频"
+  default_prompt: "使用 $video-director，根据我提供的内容设计分镜、选择风格并制作可编辑的视频。"

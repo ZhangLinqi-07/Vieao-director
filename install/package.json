@@ -1,0 +1,18 @@
+{
+  "name": "video-director-render",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@remotion/bundler": "4.0.550",
+    "@remotion/cli": "4.0.550",
+    "@remotion/renderer": "4.0.550",
+    "d3": "7.9.2",
+    "esbuild": "0.28.2",
+    "gsap": "3.15.1",
+    "playwright-core": "1.66.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.550",
+    "three": "0.187.0"
+  }
+}

@@ -1,0 +1,396 @@
+[
+  {
+    "index": 1,
+    "id": "minimal",
+    "name": "极简发布",
+    "mode": "Persuade",
+    "kinds": [
+      "software",
+      "product",
+      "brand"
+    ],
+    "engine": "cinetic",
+    "palette": {
+      "ground": "#F3F3EF",
+      "ink": "#171C21",
+      "accent": "#2057DA",
+      "secondary": "#B8C8D9"
+    },
+    "type": "Space Grotesk",
+    "layout": "一件主物，边缘对齐中轴，保留约一半空场。",
+    "motion": "从外壳的接缝推开两层，负空间正好容下结果。",
+    "join": "保留接缝，转为下一镜的文字基线。",
+    "ms": 640,
+    "easing": "0.16,1,0.3,1",
+    "reduced": "锁定主物，局部明暗切换。",
+    "avoid": "不要把漂浮设备、伪景深当成产品功能。"
+  },
+  {
+    "index": 2,
+    "id": "interface",
+    "name": "精密界面",
+    "mode": "Operate",
+    "kinds": [
+      "website",
+      "software",
+      "app",
+      "github",
+      "design"
+    ],
+    "engine": "remotion",
+    "palette": {
+      "ground": "#15171E",
+      "ink": "#F5F7FD",
+      "accent": "#A6ABFF",
+      "secondary": "#555969"
+    },
+    "type": "Space Grotesk",
+    "layout": "服从实际界面网格。把关键控件和结果放进同一视野。",
+    "motion": "按下即反馈，选区展开，真实结果占据原位置。",
+    "join": "让选中的行留在原地，收起周围内容。",
+    "ms": 260,
+    "easing": "0.2,0,0,1",
+    "reduced": "即时替换状态，描边确认选择。",
+    "avoid": "不可伪造按钮、延迟或交互结果。"
+  },
+  {
+    "index": 3,
+    "id": "spectrum",
+    "name": "光谱流场",
+    "mode": "Persuade",
+    "kinds": [
+      "website",
+      "brand",
+      "product"
+    ],
+    "engine": "web",
+    "palette": {
+      "ground": "#10082F",
+      "ink": "#FFFBFF",
+      "accent": "#75E8FF",
+      "secondary": "#FD679E"
+    },
+    "type": "Space Grotesk",
+    "layout": "亮色带沿实际流程分叉，文字置于流线之外的深色区域。",
+    "motion": "相邻路径由同一截面展开，在交付节点合并。",
+    "join": "最后一束的轮廓成为下一镜遮罩。",
+    "ms": 680,
+    "easing": "0.16,1,0.3,1",
+    "reduced": "定格路径，按顺序点亮交点。",
+    "avoid": "禁用渐变字，避免色带遮住标签。"
+  },
+  {
+    "index": 4,
+    "id": "academic",
+    "name": "科学图版",
+    "mode": "Read",
+    "kinds": [
+      "paper",
+      "report",
+      "education"
+    ],
+    "engine": "cinetic",
+    "palette": {
+      "ground": "#F7F8F2",
+      "ink": "#15352E",
+      "accent": "#006A5C",
+      "secondary": "#E09469"
+    },
+    "type": "Space Grotesk",
+    "layout": "共用比例尺的对照版面，观察对象居中，图注与证据靠近。",
+    "motion": "保持样本可识别，逐步揭示分组差异或不确定区间。",
+    "join": "锁定比较基准，放大一个有证据支持的差异。",
+    "ms": 410,
+    "easing": "0.33,0,0.2,1",
+    "reduced": "分组同时呈现，局部线框指示差异。",
+    "avoid": "示意和实测分清，误差棒有统计依据。"
+  },
+  {
+    "index": 5,
+    "id": "math",
+    "name": "几何推演",
+    "mode": "Read",
+    "kinds": [
+      "paper",
+      "education"
+    ],
+    "engine": "manim",
+    "palette": {
+      "ground": "#0A2030",
+      "ink": "#F0F6F7",
+      "accent": "#5DE0C6",
+      "secondary": "#FBA660"
+    },
+    "type": "Space Grotesk",
+    "layout": "几何主图与公式共用颜色语义，公式位置稳定。",
+    "motion": "用一个变化参数驱动点、投影与表达式同步更新。",
+    "join": "在关键参数处停住，保留对应项进入证明。",
+    "ms": 460,
+    "easing": "0.33,0,0.2,1",
+    "reduced": "展示两个参数端点和中间的等式。",
+    "avoid": "不把公式逐字打出，检查符号与范围。"
+  },
+  {
+    "index": 6,
+    "id": "explainer",
+    "name": "纪实解说",
+    "mode": "Read",
+    "kinds": [
+      "article",
+      "news",
+      "report"
+    ],
+    "engine": "cinetic",
+    "palette": {
+      "ground": "#F0E7D6",
+      "ink": "#202423",
+      "accent": "#A43123",
+      "secondary": "#EAB130"
+    },
+    "type": "Barlow Condensed",
+    "layout": "时间、地点与证据做实物尺度的裁切，标注靠近原件。",
+    "motion": "沿时间线或真实轮廓追踪一处变化，标记因果边界。",
+    "join": "若资料跨时期，在同一地点匹配切换。",
+    "ms": 390,
+    "easing": "0.33,0,0.2,1",
+    "reduced": "保持地图比例，只换日期与标记。",
+    "avoid": "引文、地图、重建场景需标注出处。"
+  },
+  {
+    "index": 7,
+    "id": "finance",
+    "name": "财经图解",
+    "mode": "Read",
+    "kinds": [
+      "data",
+      "report",
+      "pitch"
+    ],
+    "engine": "web",
+    "palette": {
+      "ground": "#F7F3EA",
+      "ink": "#142334",
+      "accent": "#B71E2F",
+      "secondary": "#688EAD"
+    },
+    "type": "IBM Plex Mono",
+    "layout": "数值等宽对齐，单位与日期紧靠图表，标题给出可验证结论。",
+    "motion": "先建立共同刻度，再突出实际变化最大的区间。",
+    "join": "固定零点或事件时点，对齐第二个序列。",
+    "ms": 340,
+    "easing": "0.33,0,0.2,1",
+    "reduced": "基准与现值同时出现，用字重区分。",
+    "avoid": "避免截轴误导与用红绿作为唯一编码。"
+  },
+  {
+    "index": 8,
+    "id": "flat",
+    "name": "平面科普",
+    "mode": "Read",
+    "kinds": [
+      "education",
+      "article",
+      "creative"
+    ],
+    "engine": "cinetic",
+    "palette": {
+      "ground": "#FFEDD9",
+      "ink": "#241E42",
+      "accent": "#6F359C",
+      "secondary": "#F07548"
+    },
+    "type": "Space Grotesk",
+    "layout": "大块面区分角色与层次，小部件有固定形状和颜色。",
+    "motion": "从一件整体拆出关键结构，再用同一组部件解释关系。",
+    "join": "让一块主色形状接替下一张剖面。",
+    "ms": 560,
+    "easing": "0.33,0,0.2,1",
+    "reduced": "并置整体与剖面，连线指向对应部件。",
+    "avoid": "每个部件都应有含义，减少连续弹跳。"
+  },
+  {
+    "index": 9,
+    "id": "cinematic",
+    "name": "电影光影",
+    "mode": "Experience",
+    "kinds": [
+      "brand",
+      "model",
+      "creative",
+      "images"
+    ],
+    "engine": "blender",
+    "palette": {
+      "ground": "#101820",
+      "ink": "#F8E7D2",
+      "accent": "#EFB66F",
+      "secondary": "#4A717E"
+    },
+    "type": "Barlow Condensed",
+    "layout": "低调侧光、前中后景分离，画幅为主体的运动留出视线空间。",
+    "motion": "以主体遮挡或光线方向变化揭露第二层空间。",
+    "join": "在光影交界切入下一景，延续运动方向。",
+    "ms": 800,
+    "easing": "0.16,1,0.3,1",
+    "reduced": "保留一机位，侧光缓慢移动。",
+    "avoid": "避免假黑边和无来由的镜头抖动。"
+  },
+  {
+    "index": 10,
+    "id": "futuristic",
+    "name": "空间计算",
+    "mode": "Experience",
+    "kinds": [
+      "github",
+      "software",
+      "model",
+      "creative"
+    ],
+    "engine": "web",
+    "palette": {
+      "ground": "#091D2B",
+      "ink": "#E3FAF5",
+      "accent": "#52E9C4",
+      "secondary": "#618CF7"
+    },
+    "type": "IBM Plex Mono",
+    "layout": "用真实空间关系组织点、面和路径，标注贴合被测对象。",
+    "motion": "一个局部扰动沿连接传播，最终显露结构。",
+    "join": "追随同一节点，从局部退到全局。",
+    "ms": 720,
+    "easing": "0.16,1,0.3,1",
+    "reduced": "用静态结构与亮度变化表达传播。",
+    "avoid": "无依据的仪表盘与随机代码会分散注意。"
+  },
+  {
+    "index": 11,
+    "id": "swiss",
+    "name": "瑞士构成",
+    "mode": "Persuade",
+    "kinds": [
+      "brand",
+      "slides",
+      "design"
+    ],
+    "engine": "cinetic",
+    "palette": {
+      "ground": "#F4F1E6",
+      "ink": "#171717",
+      "accent": "#C72A13",
+      "secondary": "#2355C4"
+    },
+    "type": "Barlow Condensed",
+    "layout": "文字与几何共用模数，非对称平衡，强烈的正负形。",
+    "motion": "按字面边缘切开色块，字与图形共用一条运动轨道。",
+    "join": "用严格对齐的硬切替代全屏擦除。",
+    "ms": 320,
+    "easing": "0.16,1,0.3,1",
+    "reduced": "按节拍换版，保持主标题不动。",
+    "avoid": "拒绝无关编号和密集装饰。"
+  },
+  {
+    "index": 12,
+    "id": "editorial",
+    "name": "杂志叙事",
+    "mode": "Read",
+    "kinds": [
+      "article",
+      "report",
+      "slides",
+      "news"
+    ],
+    "engine": "cinetic",
+    "palette": {
+      "ground": "#F2E6D5",
+      "ink": "#30201D",
+      "accent": "#883229",
+      "secondary": "#C68D5C"
+    },
+    "type": "Fraunces",
+    "layout": "有意使用衬线标题或原刊字形，与克制的无衬线正文形成层级。",
+    "motion": "一句原文保持不动，裁切边界把引句的关键部分放大。",
+    "join": "标点或分栏线成为切入下一证据的边界。",
+    "ms": 450,
+    "easing": "0.33,0,0.2,1",
+    "reduced": "保持阅读栏稳定，只换重点句。",
+    "avoid": "避免整页平移和高速滚动大段文字。"
+  },
+  {
+    "index": 13,
+    "id": "data",
+    "name": "数据叙事",
+    "mode": "Read",
+    "kinds": [
+      "data",
+      "report",
+      "paper"
+    ],
+    "engine": "web",
+    "palette": {
+      "ground": "#F3F5FE",
+      "ink": "#122849",
+      "accent": "#174EBD",
+      "secondary": "#EB7144"
+    },
+    "type": "IBM Plex Mono",
+    "layout": "尺度与单位稳定，用位置或长度承载主要数值，标注直接贴点。",
+    "motion": "一组观测从样本分布变成类别比较，每个点对应同一条记录。",
+    "join": "沿同一数据键跨图匹配，保留上下文。",
+    "ms": 480,
+    "easing": "0.33,0,0.2,1",
+    "reduced": "分布与汇总并置，变化仅用框选。",
+    "avoid": "先处理缺失与极端值，不能把示例数据当实测。"
+  },
+  {
+    "index": 14,
+    "id": "product3d",
+    "name": "三维产品",
+    "mode": "Experience",
+    "kinds": [
+      "product",
+      "model",
+      "brand"
+    ],
+    "engine": "blender",
+    "palette": {
+      "ground": "#17191C",
+      "ink": "#F6F2ED",
+      "accent": "#FFC069",
+      "secondary": "#879DB3"
+    },
+    "type": "Space Grotesk",
+    "layout": "接触阴影和材质区分零件，特写和整体镜头共用明确轴线。",
+    "motion": "从接缝看装配，旋转到揭示新表面的角度后锁住。",
+    "join": "在轮廓重合处切到使用状态。",
+    "ms": 760,
+    "easing": "0.16,1,0.3,1",
+    "reduced": "保留固定机位，用剖面与分件图对照。",
+    "avoid": "不以平面图片扭曲冒充三维结构，视图需匹配实物。"
+  },
+  {
+    "index": 15,
+    "id": "linework",
+    "name": "手绘讲解",
+    "mode": "Read",
+    "kinds": [
+      "education",
+      "creative",
+      "article"
+    ],
+    "engine": "cinetic",
+    "palette": {
+      "ground": "#FBF3DC",
+      "ink": "#233C41",
+      "accent": "#006654",
+      "secondary": "#CE5E30"
+    },
+    "type": "Space Grotesk",
+    "layout": "按讲解次序构造有向笔画，线宽有层级，原有笔迹留作参照。",
+    "motion": "从标记点生长出构造线，最后一步闭合答案。",
+    "join": "让最后一笔变成下一段的起点。",
+    "ms": 540,
+    "easing": "0.33,0,0.2,1",
+    "reduced": "直接显示构造线，用颜色区分当前步骤。",
+    "avoid": "避免假纸纹、随机抖线及无意义的手部素材。"
+  }
+]
