@@ -1,12 +1,15 @@
-"""Prepare two real 3D studies. Keep the encoded images out of the skill folder."""
+"""Prepare real 3D studies. Keep the encoded images out of the skill folder."""
 
 import runtime as rt
-import engines, hashlib, tempfile
-from pathlib import Path
+import engines
+import design
 
 
 def plate(key, w, h, n, fps):
     spec = {"product3d": ("object.py", "blender"), "futuristic": ("web.js", "web")}
+    spec["apple"] = ("dial.sculta", "sculta")
+    if not rt.HAS_BLENDER:
+        spec["product3d"] = spec["apple"]
     file, engine = spec[key]
     src = rt.SKILL / "assets" / file
     job = dict(
@@ -17,23 +20,13 @@ def plate(key, w, h, n, fps):
         width=w,
         height=h,
         look=rt.style(key),
-        args={"samples": 10},
+        tokens=design.semantic_colors(rt.style(key)["palette"]),
+        args={"samples": 10} if engine == "blender" else {},
+        _device="auto",
         root=str(src.parent),
         deps=[],
     )
     folder = rt.BASE / "studies"
     folder.mkdir(parents=True, exist_ok=True)
-    digest = hashlib.sha256(
-        src.read_bytes() + str((job["look"], w, h, n, fps, job["args"])).encode()
-    ).hexdigest()[:20]
-    target = folder / (digest + ".mp4")
-    if target.is_file():
-        try:
-            engines.validate(target, n, w, h, fps, False)
-            return target
-        except (ValueError, RuntimeError, KeyError):
-            pass
-    with tempfile.TemporaryDirectory(dir=folder) as temp:
-        movie = engines.generate(job, Path(temp))
-        movie.replace(target)
-    return target
+    result = engines.cached_shot(dict(job, id="study-" + key), folder)
+    return folder / (result["cache"] + ".mp4")

@@ -5,23 +5,24 @@ import argparse, json, os, re, shutil, subprocess, sys
 from urllib.parse import urlsplit
 import runtime as rt
 import engines, delivery
+import design, models, skill_inventory
 
 ROUTES = {
     "paper": (
         "academic",
         "核对研究问题、样本与证据，给出结论边界。",
-        "pdf,academic-research-suite,diagram-design",
+        "pdf,academic-research-suite,paper-spine,diagram-design",
     ),
     "github": ("futuristic", "锁定版本，验证最短可运行示例和真实结果。", "GitHub,diagram-design"),
     "website": (
         "interface",
         "实测入口、行动和结果，标出真实录屏或界面重建。",
-        "computer-use,impeccable,motion-web",
+        "computer-use,playwright,screenshot,impeccable,motion-web",
     ),
     "software": (
         "interface",
         "跟随一个项目从操作到结果，保留真实状态。",
-        "computer-use,impeccable",
+        "computer-use,screenshot,impeccable",
     ),
     "app": ("interface", "按设备比例与触控行为展示关键路径。", "computer-use,ui-ux-pro-max"),
     "article": ("editorial", "区分引文、作者判断和可核实事实。", "documents,diagram-design"),
@@ -37,7 +38,11 @@ ROUTES = {
         "impeccable,design-taste-frontend",
     ),
     "product": ("minimal", "以一次可验证的使用结果支撑产品承诺。", "impeccable,motion-web"),
-    "model": ("product3d", "确认单位、坐标、部件和材质，用几何体渲染。", ""),
+    "model": (
+        "product3d",
+        "先确认单位、坐标、部件和材质。硬表面优先 Sculta，复杂光照和动画优先 Blender。",
+        "sculta",
+    ),
     "images": ("cinematic", "核对素材出处与顺序，保留原图比例及重要细节。", "imagegen"),
     "education": ("math", "围绕一个问题展示具体变化，标明假设。", "diagram-design,visualize"),
     "creative": ("flat", "明确概念演示的虚构部分及受众。", "imagegen,diagram-design"),
@@ -58,7 +63,7 @@ def kind(source):
         ("slides", "pptx ppt odp key"),
         ("article", "txt doc docx md rtf"),
         ("data", "csv tsv xlsx xls parquet"),
-        ("model", "blend obj gltf glb fbx stl skp dae"),
+        ("model", "sculta blend obj gltf glb fbx stl skp dae"),
         ("design", "fig sketch psd ai"),
         ("images", "jpg jpeg png webp tiff svg"),
         ("website", "html htm"),
@@ -83,7 +88,18 @@ def initialize(a):
         raise FileExistsError("Choose an empty project folder.")
     kinds = list(dict.fromkeys(map(kind, a.source))) or ["creative"]
     route = a.kind if a.kind != "auto" else kinds[0] if len(kinds) == 1 else "mixed"
-    look = rt.style(ROUTES[route][0] if a.style in ["auto", "16"] else a.style)
+    if a.turntable:
+        if len(a.source) > 1:
+            raise ValueError("Provide one .sculta or .glb for --turntable")
+        model = Path(a.source[0]).resolve() if a.source else rt.SKILL / "assets/dial.sculta"
+        if model.suffix.lower() not in (".sculta", ".glb") or not model.is_file():
+            raise ValueError("Provide an existing local .sculta or .glb")
+        if model.suffix.lower() == ".glb":
+            models.check_glb(model)
+        if a.kind == "auto":
+            route = "model"
+    look = design.select(a.style, "apple" if a.turntable else ROUTES[route][0], a.brief)
+    design_plan = design.plan(look, route, a.reduced)
     if not 1 <= a.fps <= 240:
         raise ValueError("Use 1..240 fps")
     proj = dict(
@@ -119,23 +135,98 @@ def initialize(a):
         for k in ROUTES[r][2].split(","):
             if k and k not in tools:
                 tools.append(k)
+    tools.extend(name for name in design_plan["skills"] if name not in tools)
+    if (
+        a.turntable or a.example or (route == "product" and "3D" in a.brief.upper())
+    ) and "sculta" not in tools:
+        tools.append("sculta")
+    if re.search("配音|旁白|narration|voiceover", a.brief, re.I):
+        tools.append("speech")
+    if re.search("听写|转写|转录|transcribe", a.brief, re.I):
+        tools.append("transcribe")
+    if re.search("一镜到底|one[ -]?take", a.brief, re.I) and "onetake" not in tools:
+        tools.append("onetake")
+    rt.write(root / "design.json", design_plan)
     routeplan = dict(
+        design="design.json",
         goal=a.brief,
         workflow=route,
         check=[ROUTES[r][1] for r in dict.fromkeys(hints)],
         candidates=tools,
         look=look,
         inputs_verified=False,
-        example_only=a.example,
+        example_only=a.example or (a.turntable and not a.source),
     )
     rt.write(root / "brief.json", routeplan)
+    if a.turntable:
+        dest = root / "assets" / model.name
+        shutil.copyfile(model, dest)
+        if a.source:
+            proj["shots"] = [
+                dict(
+                    id="model",
+                    title=model.stem,
+                    file="assets/" + model.name,
+                    engine=model.suffix.lower()[1:],
+                    frames=4 * a.fps,
+                )
+            ]
+        else:
+            proj["title"] = a.title or "刻度 · 桌面旋钮"
+            elapsed = 0
+            previous_frame = 0
+            for ident, title, secs, options in [
+                (
+                    "profile",
+                    "侧面细节",
+                    2.5,
+                    dict(
+                        start=-58, turn=46, elevation=11, endElevation=28, zoom=2.22, endZoom=1.18
+                    ),
+                ),
+                (
+                    "layers",
+                    "分层装配",
+                    3,
+                    dict(
+                        start=-12,
+                        turn=64,
+                        elevation=28,
+                        endElevation=33,
+                        zoom=1.18,
+                        endZoom=1.05,
+                        lift={"face": 0.67, "marker": 0.67, "track": 0.67, "well": 0.30},
+                        liftMotion="cycle",
+                    ),
+                ),
+                (
+                    "signal",
+                    "指示刻度",
+                    2.5,
+                    dict(start=52, turn=78, elevation=33, endElevation=60, zoom=1.05, endZoom=1.19),
+                ),
+            ]:
+                elapsed += secs
+                end_frame = round(elapsed * a.fps)
+                proj["shots"].append(
+                    dict(
+                        id=ident,
+                        title=title,
+                        file="assets/" + model.name,
+                        engine="sculta",
+                        frames=end_frame - previous_frame,
+                        args=options,
+                    )
+                )
+                previous_frame = end_frame
     if a.example:
         for file, eng, sty in [
             ("ink.py", "cinetic", "minimal"),
             ("equation.py", "manim", "math"),
             ("web.js", "web", "futuristic"),
             ("interface.jsx", "remotion", "interface"),
-            ("object.py", "blender", "product3d"),
+            ("dial.sculta", "sculta", "apple"),
+            *([("object.py", "blender", "product3d")] if rt.HAS_BLENDER else []),
         ]:
             shutil.copyfile(rt.SKILL / "assets" / file, root / "scenes" / file)
             shot = dict(
@@ -160,6 +251,16 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     c = commands.add_parser("doctor", help="Check the local tools, imports, fonts and browser")
     c.add_argument("--json", action="store_true")
+    c = commands.add_parser(
+        "skills", help="Report discovered skills and the last installation result"
+    )
+    c.add_argument("--json", action="store_true")
+    c = commands.add_parser(
+        "design", help="Show the design plan with semantic colors and local skill references"
+    )
+    c.add_argument("style")
+    c.add_argument("--kind", choices=ROUTES, default="product")
+    c.add_argument("--reduced", action="store_true")
     c = commands.add_parser("styles", help="List looks or read one by name, ID or index")
     c.add_argument("key", nargs="?")
     c = commands.add_parser(
@@ -175,7 +276,13 @@ def main():
     c.add_argument("--size", type=dims, default=[1920, 1080])
     c.add_argument("--fps", type=int, default=60)
     c.add_argument("--reduced", action="store_true")
-    c.add_argument(
+    samples = c.add_mutually_exclusive_group()
+    samples.add_argument(
+        "--turntable",
+        action="store_true",
+        help="Make a product demo, or use a local --source .sculta or .glb",
+    )
+    samples.add_argument(
         "--example",
         action="store_true",
         help="Add diagnostic scenes only. These are unrelated to supplied content.",
@@ -224,9 +331,12 @@ def main():
         choices=[
             "node",
             "npm",
+            "npx",
+            "sculta",
             "blender",
             "manim",
             "math-python",
+            "skill-python",
             "cinetic",
             "remotion",
             "ffmpeg",
@@ -246,15 +356,36 @@ def main():
                 for k, v in results.items():
                     print("[OK]" if v["ok"] else "[!!]", k, v.get("value", v.get("error")))
             return int(not all(t["ok"] for t in results.values()))
+        case "design":
+            print(
+                json.dumps(
+                    design.plan(rt.style(a.style), a.kind, a.reduced), ensure_ascii=False, indent=2
+                )
+            )
+        case "skills":
+            report = skill_inventory.inventory(rt.BASE)
+            if a.json:
+                print(json.dumps(report, ensure_ascii=False, indent=2))
+            else:
+                for name, item in report["skills"].items():
+                    print(
+                        "[OK]" if item["available"] else "[!!]",
+                        name,
+                        item["last_action"],
+                        item["path"] or item.get("detail", "missing"),
+                    )
+                print("Host capabilities (check in the host):", ", ".join(report["host_provided"]))
+            return int(any(not v["available"] for v in report["skills"].values()))
         case "styles":
             if a.key and a.key not in ("auto", "16"):
                 print(json.dumps(rt.style(a.key), ensure_ascii=False, indent=2))
             else:
                 for s in rt.STYLES:
+                    if s["index"] == 17:
+                        print("16  auto         依照来源、目标与现有视觉语言选取起点")
                     print(
                         f"{s['index']:02}  {s['id']:12} {s['name']}  {s['mode']:12} {s['motion']}"
                     )
-                print("16  auto         依照来源、目标与现有视觉语言选取起点")
         case "init":
             initialize(a)
         case "render":
@@ -292,10 +423,15 @@ def main():
                     rt.read(rt.WEB / "node_modules/@remotion/cli/package.json")["version"],
                 )
                 return 0
+            if a.name == "blender" and not rt.HAS_BLENDER:
+                raise ValueError("Run Install.cmd to enable Blender.")
             cmd = {
+                "sculta": [rt.SCULTA],
+                "npx": [rt.NODE, rt.NODE.parent / "node_modules/npm/bin/npx-cli.js"],
                 "cinetic": [sys.executable],
                 "manim": [rt.MANIM, "-m", "manim"],
                 "math-python": [rt.MANIM],
+                "skill-python": [rt.MANIM],
                 "blender": [rt.BLENDER],
                 "node": [rt.NODE],
                 "npm": [rt.NODE, rt.NODE.parent / "node_modules/npm/bin/npm-cli.js"],

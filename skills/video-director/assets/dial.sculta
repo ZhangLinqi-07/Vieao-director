@@ -1,0 +1,10 @@
+# An original desk volume dial. Millimetres, Z up. Everything is modelled.
+units("mm")
+base = cyl(36.6, 4, segs=128, z0=0) | bevel(outer_rim,0.8,segs=4) | mat("basalt",color=(0.024,0.028,0.036),metallic=0.46,roughness=0.37)
+seam = cyl(35.8,1.5,segs=128,z0=4) | mat("gasket",color=(0.008,0.009,0.012),roughness=0.65)
+body = cyl(37,14,segs=128,z0=5.5) | bevel(bottom_rim,0.65,segs=4) | bevel(top_rim,1.2,segs=6) | mat("alloy",color=(0.62,0.65,0.71),metallic=0.88,roughness=0.31)
+grip = box(0.48,0.28,9.8,at=(0,-36.97,12.15)) | bevel(vertical,0.1,segs=2) | radial(144, r=0, axis=z) | mat("brushed",color=(0.32,0.34,0.4),metallic=0.74,roughness=0.33)
+well = cyl(34.5,0.25,segs=128,z0=19.5) | mat("edge",color=(0.07,0.08,0.1),metallic=0.65,roughness=0.26)
+face = cyl(34.15,0.45,segs=128,z0=19.75) | bevel(top_rim,0.2,segs=3) | mat("satin",color=(0.72,0.75,0.8),metallic=0.7,roughness=0.38)
+track = pipe(28.25,28.11,0.08,segs=128,z0=20.2) | mat("track",color=(0.32,0.36,0.43),metallic=0.62,roughness=0.39)
+marker = box(1.65,6.3,0.22,at=(0,26.8,20.31)) | bevel(vertical,0.78,segs=8) | mat("signal",color=(0.006,0.14,0.86),roughness=0.25,emissive=(0,0.045,0.29))

@@ -8,12 +8,16 @@ import runtime as rt
 import time
 import subprocess
 import scheduler
+import models
+import design
 
 CODECS = scheduler.ENCODERS["cpu"] + scheduler.COLOR
 FILES = {
     "cinetic": ".py",
     "manim": ".py",
     "blender": ".py",
+    "sculta": ".sculta",
+    "glb": ".glb",
     "remotion": (".tsx", ".ts", ".jsx", ".js"),
     "web": (".js", ".ts", ".jsx", ".tsx"),
     "clip": None,
@@ -92,6 +96,8 @@ def checked_jobs(root, project):
         engine = s["engine"]
         if engine not in FILES:
             raise ValueError(f"Unknown engine {engine}")
+        if engine in models.ENGINES:
+            models.check_args(s.get("args", {}))
         ex = FILES[engine]
         if ex and not file.name.lower().endswith(ex):
             raise ValueError(f"{engine} expects {ex}")
@@ -107,6 +113,7 @@ def checked_jobs(root, project):
             fps=f,
             file=str(file),
             look=look,
+            tokens=design.semantic_colors(look["palette"]),
             root=str(root),
             reduced=bool(project.get("reduced", False)),
         )
@@ -138,7 +145,9 @@ def signature(job):
         rt.BASE / "versions.json",
     ]
     engine = job["engine"]
-    if engine in ("web", "remotion"):
+    if engine in models.ENGINES:
+        paths.extend([rt.SCRIPTS / "turntable.js", rt.SCRIPTS / "models.py"])
+    if engine in ("web", "remotion", *models.ENGINES):
         paths.extend([rt.SCRIPTS / "browser.cjs", rt.WEB / "package-lock.json"])
     if engine == "blender":
         paths.append(rt.SCRIPTS / "blender_runner.py")
@@ -161,10 +170,12 @@ def generate(job, d):
     src = Path(job["file"])
     engine = job["engine"]
     conf = d / "config.json"
+    if engine in models.ENGINES:
+        job = models.prepare(job, d)
     rt.write(conf, job)
     raw = d / "input.mp4"
     images = d / "images"
-    if engine in ("web", "blender"):
+    if engine in ("web", "blender", *models.ENGINES):
         images.mkdir()
     if engine == "cinetic":
         rt.call([sys.executable, rt.SCRIPTS / "skia_runner.py", conf, raw], cwd=src.parent)
@@ -213,6 +224,10 @@ def generate(job, d):
                 raise RuntimeError("Manim did not create a unique take.mp4")
             shutil.copyfile(matches[0], raw)
     elif engine == "blender":
+        if not rt.HAS_BLENDER:
+            raise ValueError(
+                "This scene needs Blender. Run Install.cmd for a full installation. A .py scene cannot run as Sculta."
+            )
         rt.call(
             [
                 rt.BLENDER,
@@ -232,14 +247,14 @@ def generate(job, d):
             ],
             cwd=d,
         )
-    elif engine in ("remotion", "web"):
+    elif engine in ("remotion", "web", *models.ENGINES):
         rt.call(
-            [rt.NODE, rt.SCRIPTS / "browser.cjs", conf, images if engine == "web" else raw],
+            [rt.NODE, rt.SCRIPTS / "browser.cjs", conf, raw if engine == "remotion" else images],
             cwd=rt.WEB,
         )
     else:
         raw = src
-    if engine in ("blender", "web"):
+    if engine in ("blender", "web", *models.ENGINES):
         inp = [
             "-framerate",
             f,
@@ -306,7 +321,7 @@ def subtitles(jobs, fps):
 def cached_shot(job, cache, rebuild=False, device="auto", only_cached=False):
     """Return a validated video, reusing only a complete artifact."""
     start = time.monotonic()
-    accelerated = job["engine"] in ("blender", "web", "remotion")
+    accelerated = job["engine"] in ("blender", "web", "remotion", *models.ENGINES)
     job = dict(job, _device=device if accelerated else "cpu")
     key = signature(job)
     item = cache / (key + ".mp4")

@@ -154,7 +154,7 @@ def schedule(jobs, workers, render_one):
     """
 
     def group(job):
-        return "browser" if job["engine"] in ("web", "remotion") else job["engine"]
+        return "browser" if job["engine"] in ("web", "remotion", "sculta", "glb") else job["engine"]
 
     limits = dict(blender=1, browser=2, manim=1)
     remaining = list(range(len(jobs)))

@@ -392,5 +392,49 @@
     "easing": "0.33,0,0.2,1",
     "reduced": "直接显示构造线，用颜色区分当前步骤。",
     "avoid": "避免假纸纹、随机抖线及无意义的手部素材。"
+  },
+  {
+    "index": 17,
+    "id": "apple",
+    "name": "极简产品发布",
+    "aliases": [
+      "苹果",
+      "苹果风",
+      "苹果风格",
+      "苹果发布会",
+      "苹果发布会风格",
+      "apple-style",
+      "apple style",
+      "apple-keynote",
+      "apple keynote",
+      "apple风",
+      "apple风格",
+      "apple-native-experience"
+    ],
+    "mode": "Persuade",
+    "kinds": [
+      "product",
+      "model",
+      "app",
+      "software",
+      "brand",
+      "design",
+      "website"
+    ],
+    "engine": "sculta",
+    "palette": {
+      "ground": "#F5F5F7",
+      "ink": "#1D1D1F",
+      "accent": "#0066CC",
+      "secondary": "#626268"
+    },
+    "type": "Space Grotesk",
+    "layout": "单一产品占据主画面，留出完整轮廓。界面按 8 像素网格对齐，一镜只解释一个动作。",
+    "motion": "从低角度的侧面材质转向俯视刻度。微交互约 220 毫秒，产品运镜单独留出数秒。",
+    "join": "沿刻度或轮廓匹配下一镜的操作位置。",
+    "ms": 220,
+    "easing": "0.2,0,0,1",
+    "reduced": "固定相机与装配位置，依靠对比和局部状态说明变化。",
+    "avoid": "避免堆叠玻璃面板、仿冒品牌标志和未核实的功能声明。"
   }
 ]

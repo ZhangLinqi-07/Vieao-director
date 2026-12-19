@@ -309,7 +309,7 @@ async function trust() {
   if (!trusted)
     trusted = await modal(
       "预览本地场景",
-      "预览会执行工程中的 Python、JavaScript 或 Blender 代码。请仅运行可信工程。",
+      "预览会执行工程中的 Python、JavaScript、Sculta 或 Blender 场景。请仅运行可信工程。",
       "信任并预览",
     );
   return trusted;

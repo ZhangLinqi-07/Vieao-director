@@ -9,6 +9,7 @@ const [jobfile, out] = process.argv.slice(2),
   job = JSON.parse(fs.readFileSync(jobfile, "utf8"));
 const { width, height, frames, fps, file, engine } = job;
 const browserExecutable = process.env.VD_BROWSER;
+const isModel = ["sculta", "glb"].includes(engine);
 const useGpu = job._device === "auto";
 const report = (kind) => fs.writeFileSync(path.join(path.dirname(jobfile), "device.txt"), kind);
 async function motion() {
@@ -48,7 +49,7 @@ async function motion() {
 async function canvas() {
   const { chromium } = use("playwright-core");
   const source = await use("esbuild").build({
-    entryPoints: [file],
+    entryPoints: [isModel ? job._entry : file],
     nodePaths: [modules],
     write: false,
     bundle: true,
@@ -72,6 +73,7 @@ async function canvas() {
       '<style>html,body{margin:0;overflow:hidden}canvas{display:block}</style><canvas id="scene"></canvas>',
     );
     await page.addScriptTag({ content: source.outputFiles[0].text });
+    if (isModel) job._model = fs.readFileSync(job._mesh).toString("base64");
     await page.evaluate(async (job) => {
       const canvas = document.querySelector("#scene");
       canvas.width = job.width;
@@ -106,7 +108,7 @@ async function canvas() {
     await browser.close();
   }
 }
-(engine === "web" ? canvas() : motion())
+(engine === "web" || isModel ? canvas() : motion())
   .then(() => process.exit(0))
   .catch((err) => {
     console.error(err);

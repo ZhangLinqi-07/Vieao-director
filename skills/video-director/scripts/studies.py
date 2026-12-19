@@ -569,7 +569,7 @@ def preview(a):
         raise ValueError("Choose a new PNG file.")
     readers = {}
     for s in looks:
-        if s["id"] in ("product3d", "futuristic"):
+        if s["id"] in ("product3d", "futuristic", "apple"):
             path = plate(s["id"], w, w * 9 // 16, n, a.fps)
             readers[s["id"]] = cv.VideoCapture(str(path))
 
@@ -610,7 +610,7 @@ def preview(a):
     if a.sheet:
         dst = Path(a.sheet).resolve()
         dst.parent.mkdir(exist_ok=True, parents=True)
-        cols = 3 if len(looks) > 1 else 1
+        cols = 4 if len(looks) == 16 else (3 if len(looks) > 1 else 1)
         rows = (len(looks) + cols - 1) // cols
         size = "640:360" if cols > 1 else f"{w}:{w * 9 // 16}"
         vf = f"select='eq(mod(n,{n}),{round((n - 1) * 0.62)})',scale={size}:flags=lanczos,tile={cols}x{rows}:padding=8:margin=8:color=0x242629"

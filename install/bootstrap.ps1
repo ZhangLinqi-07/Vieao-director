@@ -5,9 +5,12 @@ param(
   [string]$SkillsDir,
   [switch]$NoPath,
   [switch]$Repair,
+  [switch]$NoBlender,
+  [switch]$SkillsOnly,
   [switch]$TestRender
 )
 $ErrorActionPreference = 'Stop'
+if ($SkillsOnly -and ($TestRender -or $Repair -or $NoBlender)) { throw 'Use -SkillsOnly on its own, or omit it to configure the runtime.' }
 if (-not [Environment]::Is64BitOperatingSystem -or $env:PROCESSOR_ARCHITECTURE -ne 'AMD64') {
   throw 'Use 64-bit PowerShell on Windows 10/11 x64.'
 }
@@ -22,7 +25,7 @@ $Root = [IO.Path]::GetFullPath($Root)
 $SkillsDir = [IO.Path]::GetFullPath($SkillsDir)
 if ($Root -eq [IO.Path]::GetPathRoot($Root) -or $Root.Contains(';')) { throw 'Use a dedicated install directory, without semicolons.' }
 if (!(Test-Path -LiteralPath (Join-Path $Root 'install.lock'))) {
-  foreach ($part in 'python','bin','manim','tex','ffmpeg','browser','node','blender','cinetic','web') {
+  foreach ($part in 'python','bin','manim','tex','ffmpeg','browser','node','blender','cinetic','web','sculta','runtime-skills') {
     if (Test-Path -LiteralPath (Join-Path $Root $part)) {
       throw "Existing folder $Root\$part is not managed by this installer. Choose a new -Root."
     }
@@ -66,6 +69,8 @@ try {
     Set-Content -LiteralPath $marker -Value $sha -Encoding ASCII
   }
   $options = @()
+  if ($NoBlender) { $options += '--no-blender' }
+  if ($SkillsOnly) { $options += '--skills-only' }
   if ($NoPath) { $options += '--no-path' }
   if ($Repair) { $options += '--repair' }
   if ($TestRender) { $options += '--test-render' }

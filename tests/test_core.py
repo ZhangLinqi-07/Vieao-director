@@ -60,7 +60,9 @@ class Scheduling(unittest.TestCase):
 
         scheduler.schedule([{"engine": "blender"}] * 5, 4, step)
         self.assertEqual(peak, 1)
-        scheduler.schedule([{"engine": "web"}, {"engine": "remotion"}] * 3, 4, step)
+        scheduler.schedule(
+            [{"engine": name} for name in ("web", "remotion", "glb", "sculta")] * 2, 4, step
+        )
         self.assertEqual(peak, 2)
         with self.assertRaisesRegex(ValueError, "test"):
             scheduler.schedule([{"engine": "clip"}], 1, lambda _: int("test"))
@@ -221,7 +223,7 @@ class Timeline(unittest.TestCase):
 
 class Metadata(unittest.TestCase):
     def test_routing_styles(self):
-        self.assertEqual(len(rt.STYLES), 15)
+        self.assertEqual(len(rt.STYLES), 16)
         for kind, (look, _, _) in director.ROUTES.items():
             self.assertEqual(rt.style(look)["id"], look, kind)
         for src, goal in [

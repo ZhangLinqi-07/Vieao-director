@@ -14,4 +14,11 @@
 - [FFmpeg](https://ffmpeg.org/) 的 [Gyan Windows 构建](https://www.gyan.dev/ffmpeg/builds/)、[Blender](https://www.blender.org/)、[TinyTeX](https://github.com/rstudio/tinytex-releases)、[dvisvgm](https://dvisvgm.de/)
 - [Node.js](https://nodejs.org/)、[npm](https://www.npmjs.com/)、[Remotion](https://www.remotion.dev/)、[Chromium](https://www.chromium.org/)、[Three.js](https://threejs.org/)、[GSAP](https://gsap.com/)、[D3](https://d3js.org/)、[Playwright](https://playwright.dev/)
 
-具体版本和完整性信息见 [工具版本](install/versions.json)、[下载清单](install/downloads.json)、[Cinetic 环境](install/cinetic-requirements.txt)、[Manim 环境](install/manim-requirements.txt) 和 [npm 锁文件](install/package-lock.json)。
+具体版本和完整性信息见 [工具版本](install/versions.json)、[下载清单](install/downloads.json)、[Cinetic 环境](install/cinetic-requirements.txt)、[Manim 环境](install/manim-requirements.txt)、[辅助技能 Python 库](install/skill-requirements.txt) 和 [npm 锁文件](install/package-lock.json)。
+
+- [Sculta 0.4.7](https://github.com/wrong-nebula/sculta/releases/tag/v0.4.7) 作为独立程序从上游下载。源码与 GPL 许可见[项目仓库](https://github.com/wrong-nebula/sculta/tree/v0.4.7)。本项目通过命令行调用 Sculta，转台由 Three.js 绘制。
+- [Chrome for Testing](https://developer.chrome.com/docs/chromedriver/downloads) 的无头浏览器与 Playwright 支持文件在安装时下载，由 Node 和 Python 共用。
+
+## 配套 Skill
+
+17 个配套 Skill 从各自上游下载。见[来源清单与适用条件](docs/skills.md)和[版本锁文件](install/skills.lock.json)。安装后请在对应技能目录或 `_upstream` 下查看随附的许可和声明。motion-web 使用 CC BY-NC 4.0，onetake 使用 PolyForm Noncommercial 1.0.0。商业用途请先取得适用的授权。安装脚本不提供第三方服务的账号、额度或模型权重。

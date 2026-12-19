@@ -17,6 +17,7 @@ import time
 import webbrowser
 
 import engines
+import models
 import runtime as rt
 
 STATIC = rt.SKILL / "editor"
@@ -84,7 +85,7 @@ elif sys.argv[1]=='new':
     value=fd.askdirectory(parent=root,title='为新工程选择一个空文件夹')
 else:
     value=fd.askopenfilenames(parent=root,title='添加素材到工程',
-         filetypes=[('视频和图片','*.mp4 *.mov *.mkv *.webm *.png *.jpg *.jpeg *.webp')])
+         filetypes=[('视频、图片或模型','*.mp4 *.mov *.mkv *.webm *.png *.jpg *.jpeg *.webp *.sculta *.glb')])
 print(json.dumps(value))
 root.destroy()
 """
@@ -224,6 +225,25 @@ class Session:
         for file in paths:
             source = Path(file)
             suffix = source.suffix.lower()
+            if suffix in (".sculta", ".glb"):
+                if suffix == ".glb":
+                    models.check_glb(source)
+                key = "m" + secrets.token_hex(6)
+                path = dest / (key + suffix)
+                shutil.copyfile(source, path)
+                shots.append(
+                    dict(
+                        id=key,
+                        title=source.stem,
+                        engine=suffix[1:],
+                        file=path.relative_to(self.root).as_posix(),
+                        frames=self.project["fps"] * 4,
+                        style=self.project["style"]
+                        if self.project["style"] in ("apple", "product3d")
+                        else "apple",
+                    )
+                )
+                continue
             if suffix not in (".png", ".jpg", ".jpeg", ".webp", ".mp4", ".mov", ".mkv", ".webm"):
                 raise ValueError("暂不支持的素材类型")
             probe = rt.probe(source)

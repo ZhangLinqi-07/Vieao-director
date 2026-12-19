@@ -3,7 +3,6 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor, wait
 import ctypes
-from datetime import datetime
 import hashlib
 import json
 import os
@@ -13,10 +12,14 @@ import subprocess
 import sys
 import tempfile
 import uuid
+from zipfile import ZipFile
 import winreg
 
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE.parent / "skills"
+sys.path.insert(0, str(HERE))
+import companions
+
 DOWNLOADS = json.loads((HERE / "downloads.json").read_text())
 VERSIONS = json.loads((HERE / "versions.json").read_text())
 SYSTEM = Path(os.environ["SystemRoot"]) / "System32"
@@ -111,6 +114,11 @@ def unpack(root, archive, name, expected, repair):
             )
         else:
             run(SYSTEM / "tar.exe", "-xf", archive, "-C", temp)
+        if name == "sculta":
+            folder = Path(temp) / "sculta"
+            folder.mkdir()
+            for filename in ("sculta.exe", "sculta-mcp.exe"):
+                (Path(temp) / filename).rename(folder / filename)
         folders = [d for d in Path(temp).iterdir() if d.is_dir() and (d / expected).is_file()]
         if len(folders) != 1:
             raise ValueError(f"Missing {expected} in {archive}")
@@ -118,12 +126,44 @@ def unpack(root, archive, name, expected, repair):
         replace_dir(folders[0], dest)
 
 
+def setup_browser(root, files, repair):
+    # Both Playwright runtimes and Remotion can use a single verified browser.
+    browser = root / "browser"
+    shell = "chromium_headless_shell-" + VERSIONS["chromium_shell_revision"]
+    targets = {
+        "browser": (shell, "chrome-headless-shell-win64/chrome-headless-shell.exe"),
+        "pw-video": ("ffmpeg-1013", "ffmpeg-win64.exe"),
+        "pw-ldd": ("winldd-1007", "PrintDeps.exe"),
+    }
+    stamp = "".join(DOWNLOADS[k]["sha256"] for k in targets)
+    marker = browser / ".vd-build"
+    if (
+        not repair
+        and marker.is_file()
+        and marker.read_text() == stamp
+        and all((browser / folder / exe).is_file() for folder, exe in targets.values())
+    ):
+        return
+    print("  Installing shared headless browser")
+    with tempfile.TemporaryDirectory(dir=root) as temp:
+        staging = Path(temp) / "browser"
+        for key, (folder, exe) in targets.items():
+            dest = staging / folder
+            dest.mkdir(parents=True)
+            run(SYSTEM / "tar.exe", "-xf", files[key], "-C", dest)
+            if not (dest / exe).is_file():
+                raise ValueError(f"Browser archive missing {exe}")
+        (staging / ".vd-build").write_text(stamp)
+        replace_dir(staging, browser)
+
+
 def setup_python(root, name, repair):
     venv = root / name
     python = venv / "Scripts/python.exe"
     requirements = HERE / (name + "-requirements.txt")
     marker = venv / ".vd-build"
-    sha = digest(requirements) + VERSIONS["python"]
+    extra = HERE / "skill-requirements.txt" if name == "manim" else None
+    sha = digest(requirements) + VERSIONS["python"] + (digest(extra) if extra else "")
     if repair or not python.is_file() or not marker.is_file() or marker.read_text() != sha:
         run(sys.executable, "-I", "-m", "venv", venv)
         run(
@@ -149,6 +189,7 @@ def setup_python(root, name, repair):
             *(["--force-reinstall"] if repair else []),
             "-r",
             requirements,
+            *(["-r", extra] if extra else []),
         )
         run(python, "-I", "-m", "pip", "--isolated", "check")
         marker.write_text(sha)
@@ -243,34 +284,33 @@ def same_tree(src, dest):
     return checksums(src) == checksums(dest)
 
 
-def copy_skills(root, skills):
-    skills.mkdir(parents=True, exist_ok=True)
-    backup = root / "backups" / datetime.now().strftime("%Y%m%d-%H%M%S-%f")
-    for name in ("cinetic-studio", "video-director"):
-        src, dest = SOURCE / name, skills / name
-        if src.resolve() == dest.resolve():
-            continue
-        if (
-            dest.is_symlink()
-            or dest.is_junction()
-            or (dest.exists() and not (dest / "SKILL.md").is_file())
-        ):
-            raise ValueError(f"Cannot safely update {dest}. Select another -SkillsDir.")
-        if dest.is_dir() and same_tree(src, dest):
-            print("  Already current:", name)
-            continue
-        with tempfile.TemporaryDirectory(dir=skills) as tmp:
-            staging = Path(tmp) / name
-            shutil.copytree(src, staging, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
-            if dest.exists():
-                backup.mkdir(exist_ok=True, parents=True)
-                shutil.copytree(dest, backup / name, symlinks=True)
-                print("  Saved previous skill:", backup / name)
-            replace_dir(staging, dest)
+def install_runtime(root):
+    # Keep the managed CLI current even when the user's agent skills are older
+    # or hand-edited. The two trees have different lifecycles.
+    skills = root / "runtime-skills"
+    if skills.is_symlink() or skills.is_junction():
+        raise ValueError("Linked runtime-skills directory is not supported.")
+    if skills.exists() and not (skills / ".managed").is_file():
+        raise ValueError("Refusing to replace unmanaged runtime-skills.")
+    if not skills.exists() or not all(
+        same_tree(SOURCE / name, skills / name) for name in companions.CORE
+    ):
+        with tempfile.TemporaryDirectory(dir=root) as tmp:
+            staged = Path(tmp) / "runtime-skills"
+            for name in companions.CORE:
+                shutil.copytree(
+                    SOURCE / name,
+                    staged / name,
+                    ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
+                )
+            (staged / ".managed").write_text("Video Director private runtime", encoding="ascii")
+            replace_dir(staged, skills)
     bin_dir = root / "bin"
     bin_dir.mkdir(exist_ok=True)
-    (root / "skills.json").write_text(json.dumps(str(skills)), encoding="ascii")
-    for name in ["video-director", "cinetic-python"]:
+    (bin_dir / "sculta.cmd").write_text(
+        '@echo off\n"%~dp0..\\sculta\\sculta.exe" %*\nexit /b %errorlevel%\n', encoding="ascii"
+    )
+    for name in ["video-director", "cinetic-python", "skill-python"]:
         # Avoid embedding user names and machine-specific paths in batch files.
         lines = [
             "@echo off",
@@ -290,13 +330,41 @@ def copy_skills(root, skills):
     return bin_dir
 
 
+def check_skills(root, skills):
+    failed = companions.install(root, skills)
+    if failed:
+        raise RuntimeError(
+            "Unresolved skills: "
+            + ", ".join(failed)
+            + ". See skill-report.json. Retry with Install.cmd -SkillsOnly."
+        )
+
+
 def main():
     root = args.root.resolve()
     skills = args.skills.resolve()
+    managed = root / "runtime-skills"
+    if managed.is_relative_to(skills) or skills.is_relative_to(managed):
+        raise ValueError("Keep the skill destination separate from runtime-skills.")
+    if args.skills_only:
+        print("Checking Codex skills. Existing skills will be kept.")
+        check_skills(root, skills)
+        print("Skills ready. Restart Codex to discover new skills.")
+        return
     cache = root / "downloads"
     print("[2/7] Fetching verified dependencies. Rerun to reuse this cache.")
+    missing_dlls = [
+        dll
+        for dll in ("msvcp140.dll", "msvcp140_atomic_wait.dll")
+        if not (SYSTEM / dll).is_file() and (args.repair or not (root / "python" / dll).is_file())
+    ]
+    required = [
+        k
+        for k in DOWNLOADS
+        if not (k == "blender" and args.no_blender) and not (k == "vc-runtime" and not missing_dlls)
+    ]
     with ThreadPoolExecutor(max_workers=4) as pool:
-        futures = {pool.submit(fetch, cache, k): k for k in DOWNLOADS}
+        futures = {pool.submit(fetch, cache, k): k for k in required}
         remaining = set(futures)
         while remaining:
             _, remaining = wait(remaining, timeout=30)
@@ -310,19 +378,26 @@ def main():
     for key, expected in [
         ("ffmpeg", "bin/ffmpeg.exe"),
         ("node", "node.exe"),
-        ("browser", "chrome-headless-shell.exe"),
+        ("sculta", "sculta.exe"),
         ("blender", "blender.exe"),
         ("tex", "bin/windows/latex.exe"),
     ]:
-        unpack(root, files[key], key, expected, args.repair)
+        if key in files:
+            unpack(root, files[key], key, expected, args.repair)
+    setup_browser(root, files, args.repair)
     if args.repair or not (root / "tex/bin/windows/dvisvgm.exe").exists():
         run(SYSTEM / "tar.exe", "-xf", files["dvisvgm"], "-C", root / "tex")
     shutil.copyfile(HERE / "versions.json", root / "versions.json")
+    (root / "features.json").write_text(
+        json.dumps({"blender": not args.no_blender}), encoding="ascii"
+    )
     # On a clean Windows profile some Python extension modules need the C++
     # runtime. Use a private copy from the verified x64 browser when missing.
-    if not (SYSTEM / "msvcp140.dll").exists():
-        for filename in ("msvcp140.dll", "msvcp140_atomic_wait.dll"):
-            shutil.copyfile(root / "browser" / filename, root / "python" / filename)
+    if missing_dlls:
+        with ZipFile(files["vc-runtime"]) as z:
+            for filename in missing_dlls:
+                (entry,) = [i for i in z.namelist() if i.endswith("/" + filename)]
+                (root / "python" / filename).write_bytes(z.read(entry))
     print("[4/7] Isolated Cinetic and Manim environments")
     python = setup_python(root, "cinetic", args.repair)
     math_python = setup_python(root, "manim", args.repair)
@@ -347,11 +422,12 @@ def main():
             run(*cli, "init", temp, "--example", "--size", "640x360", "--fps", 12, env=env)
             run(*cli, "render", temp, env=env)
             run(*cli, "review", Path(temp) / "out/film.mp4", Path(temp) / "review/test", env=env)
-    print("[7/7] Installing both skills and launchers")
-    bin_dir = copy_skills(root, skills)
+    print("[7/7] Installing command launchers and missing skills")
+    bin_dir = install_runtime(root)
     run(python, "-I", "-B", "-X", "utf8", root / "launch.py", "video-director", "hardware", env=env)
     if not args.no_path:
         put_path(bin_dir)
+    check_skills(root, skills)
     print(
         'Ready. Run the CLI below with "edit" to open the timeline.'
         if args.no_path
@@ -367,6 +443,8 @@ if __name__ == "__main__":
     parser.add_argument("--skills", type=Path, required=True)
     parser.add_argument("--no-path", action="store_true")
     parser.add_argument("--repair", action="store_true")
+    parser.add_argument("--no-blender", action="store_true")
+    parser.add_argument("--skills-only", action="store_true")
     parser.add_argument("--test-render", action="store_true")
     args = parser.parse_args()
     sys.stdout.reconfigure(line_buffering=True)

@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "commit": "babcba7506f82f64221d38b2899698dcd046bced",
+      "skills": {
+        "ui-ux-pro-max": {
+          "path": ".claude/skills/ui-ux-pro-max",
+          "notices": [
+            "LICENSE"
+          ],
+          "sha256": "1aa932d4a93970ff3ce81df3c09506caca6784cb3eeb8dbe9b9e5eb9b510fc32"
+        }
+      }
+    },
+    {
+      "repo": "shadcn-ui/ui",
+      "commit": "b37b8de86abf8da35698ac8a0249118959330ed6",
+      "skills": {
+        "shadcn": {
+          "path": "skills/shadcn",
+          "notices": [
+            "LICENSE.md"
+          ],
+          "sha256": "0f6b37cc4424b9736e4883fdb6062b81b864a74bb9a3f99becfaf6c0eff121be"
+        }
+      }
+    },
+    {
+      "repo": "Leonxlnx/taste-skill",
+      "commit": "f6b76575f949707b4e3c37cd86cb44b0b98643e8",
+      "skills": {
+        "design-taste-frontend": {
+          "path": "skills/taste-skill",
+          "notices": [
+            "LICENSE"
+          ],
+          "sha256": "4203c0e5007ac7c6448a29bb265036fe30f74614cb94a8f0ac2782d923811d1a"
+        }
+      }
+    },
+    {
+      "repo": "pbakaus/impeccable",
+      "commit": "46fe6de8d5e75961bf8c950f2b6126ca9044c7a6",
+      "skills": {
+        "impeccable": {
+          "path": ".agents/skills/impeccable",
+          "notices": [
+            "LICENSE",
+            "NOTICE.md"
+          ],
+          "sha256": "ffe081f22c2ee1263c6d6b76e9ba5d7288cd879d93d3a44c42264b2087b420d2"
+        }
+      }
+    },
+    {
+      "repo": "cathrynlavery/diagram-design",
+      "commit": "ff5f21a83c6d9376c111024d0fa8f375c01627fd",
+      "skills": {
+        "diagram-design": {
+          "path": "skills/diagram-design",
+          "notices": [
+            "LICENSE",
+            "THIRD_PARTY_LICENSES.md"
+          ],
+          "sha256": "eb4e5a6972c7511e70c0b1c8a8c07d064b327ff863c6a25bd8940dc15ba232f6"
+        }
+      }
+    },
+    {
+      "repo": "zarazhangrui/frontend-slides",
+      "commit": "9906a34d640d2111f724544cbc50f7f130569ae1",
+      "skills": {
+        "frontend-slides": {
+          "path": "",
+          "sha256": "f2b5c2e6948752db57ec664afb84e31882cfacf6e461795a09934c8984a7c8f0",
+          "include": [
+            "SKILL.md",
+            "LICENSE",
+            "README.md",
+            "animation-patterns.md",
+            "bold-template-pack/",
+            "html-template.md",
+            "scripts/",
+            "STYLE_PRESETS.md",
+            "viewport-base.css"
+          ]
+        }
+      }
+    },
+    {
+      "repo": "feitangyuan/motion-web",
+      "commit": "536ef6551530ff0c6b091e2b7786d3ecc21f26fa",
+      "skills": {
+        "motion-web": {
+          "path": "",
+          "sha256": "33aea04a78dfbe4e4eb86f3f63fa6defbbdc0cab5c458bb1a5542bd91a39b13c"
+        }
+      }
+    },
+    {
+      "repo": "feitangyuan/onetake",
+      "commit": "10ca725efa17697e31fd48394df0921b18509d97",
+      "skills": {
+        "onetake": {
+          "path": "",
+          "sha256": "156616a95df2eafe0ac979fb67d3d80eee22beb8ac7fb14ae217fd42d335c527"
+        }
+      }
+    },
+    {
+      "repo": "WUBING2023/PaperSpine",
+      "commit": "fc38fab29c0f744c601fa41a07bd665c8ca8b4be",
+      "skills": {
+        "paper-spine": {
+          "path": "dist/codex/skills/paper-spine",
+          "notices": [
+            "LICENSE"
+          ],
+          "sha256": "ceb157a9e6ae4614c37fb729de8f15027a6a4e460351ce068006dbefc3daf2f6"
+        }
+      }
+    },
+    {
+      "repo": "Imbad0202/academic-research-skills-codex",
+      "commit": "75340519f3679592a1a1033726448616ab5322f0",
+      "skills": {
+        "academic-research-suite": {
+          "path": "skills/academic-research-suite",
+          "notices": [
+            "LICENSE"
+          ],
+          "sha256": "7488bd735882183e6a78207dfd815819893a02c88b021333876df1832ff22a60"
+        }
+      }
+    },
+    {
+      "repo": "openai/skills",
+      "commit": "49f948faa9258a0c61caceaf225e179651397431",
+      "skills": {
+        "imagegen": {
+          "path": "skills/.system/imagegen",
+          "sha256": "b36924f9de6a900759e3a8e7aa0b663102c285ca4bfb754ae2d490839e2c7ec4"
+        },
+        "pdf": {
+          "path": "skills/.curated/pdf",
+          "sha256": "4944a28471c83b09f1aa9d57bf5065c0406b243d71615f97c41511d60ff80476"
+        },
+        "playwright": {
+          "path": "skills/.curated/playwright",
+          "sha256": "ac89e7f90ceefef75f8abfc555fccb4e77ca684ec3044c224e7d92e6f1a6edfc"
+        },
+        "screenshot": {
+          "path": "skills/.curated/screenshot",
+          "sha256": "effa96d4adcf4c5216271d9672c12ab64f6fdd305b4151b91d1de535340ef33c"
+        },
+        "speech": {
+          "path": "skills/.curated/speech",
+          "sha256": "94364598cb31cb9fe59ff386b01a9652a22a595dfba4591640d66bfbde6bcd1a"
+        },
+        "transcribe": {
+          "path": "skills/.curated/transcribe",
+          "sha256": "2877e9673829acc5e2585fad7fd5842cda886f731addb58c48612e6a48657e18"
+        }
+      }
+    },
+    {
+      "repo": "wrong-nebula/sculta",
+      "commit": "72f85d57e766fcaab7cf7d23e638c77cd653566a",
+      "skills": {
+        "sculta": {
+          "path": "",
+          "include": [
+            "SKILL.md",
+            "LICENSE",
+            "llms.txt",
+            "docs/",
+            "examples/goal-planner/README.md"
+          ],
+          "sha256": "bed926d6b1177486cbd2ab991defafe28b74ea3e0bc5a33d9c9d0645bbc6a865"
+        }
+      }
+    }
+  ]
+}

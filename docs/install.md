@@ -2,18 +2,19 @@
 
 ## 新电脑
 
-解压项目后双击根目录的 `Install.cmd`。安装器使用当前用户的权限工作。安装窗口可能持续几分钟至更久，取决于软件源、网速和磁盘。保持网络连接，等到打印 `Ready` 再打开 `Timeline.cmd`。在本机测试中，完整安装加上可复用的下载缓存约 5.6 GiB。建议为安装预留至少 10 GB，另外留出渲染空间。
+解压项目后双击根目录的 `Install.cmd`。安装器使用当前用户的权限工作。安装窗口可能持续几分钟至更久，取决于软件源、网速和磁盘。保持网络连接，等到打印 `Ready` 再打开 `Timeline.cmd`。完整版包含 Blender 和 Sculta。轻量版运行 `Install-Light.cmd`，跳过 Blender 的下载和检查。两种安装方式使用同一目录。切换到轻量版会停用已有的专用 Blender，保留文件，再次运行完整版可恢复。建议为安装预留至少 10 GB，另外留出渲染空间。
 
-安装从 PowerShell 引导开始，不依赖系统 Python。所有工具都下载至当前用户的专用目录。安装器为固定的 Python 包和大型工具检查 SHA-256，使用 npm 锁文件校验 Web 依赖。若尚未部署同名 Skill，会新建。更新已有普通目录时会备份到安装根目录的 `backups`。同名链接或无 SKILL.md 的目录会触发保护，请使用其他 `-SkillsDir`。
+安装从 PowerShell 引导开始，不依赖系统 Python。所有工具都下载至当前用户的专用目录。安装器为固定的 Python 包和大型工具检查 SHA-256，使用 npm 锁文件校验 Web 依赖。Skill 清单按上游提交和内容 SHA-256 锁定。已发现的 Skill 一律跳过，`-Repair` 也不会覆盖。不会合并无 SKILL.md 的同名路径。请查阅[技能清单和冲突处理](skills.md)。
 
 ### 启动入口
 
 | 内容 | 默认位置 |
 | --- | --- |
 | 安装根目录 | `%LOCALAPPDATA%\VideoDirector\studio-v1` |
-| 命令入口 | 安装根目录下的 `bin\video-director.cmd`、`bin\cinetic-python.cmd` |
-| 两个 Skill | `%CODEX_HOME%\skills`，若未设置则用 `%USERPROFILE%\.codex\skills` |
-| 首次打开的示例工程 | 安装根目录下的 `projects\Lake` |
+| 命令入口 | 安装根目录下的 `bin\video-director.cmd`、`bin\cinetic-python.cmd`、`bin\skill-python.cmd`、`bin\sculta.cmd` |
+| Skill 默认目标 | `%CODEX_HOME%\skills`，若未设置则用 `%USERPROFILE%\.codex\skills` |
+| 首次打开的示例工程 | 安装根目录下的 `projects\Lake` 或 `projects\Dial` |
+| 独立程序与报告 | 安装根目录下的 `runtime-skills`、`skill-report.json` 和 `features.json` |
 | 安装缓存 | 安装根目录下的 `downloads`、`pip-cache`、`npm-cache` |
 | 画面缓存、保存历史、导出 | 每个工程内的 `cache`、`backups`、`out` |
 
@@ -22,8 +23,14 @@
 ### 命令行安装选项
 
 ```powershell
-# 额外跑一次五引擎测试并检查成片，成功后完成安装
+# 额外跑一次多引擎测试并检查成片，成功后完成安装
 .\Install.cmd -TestRender
+
+# 轻量安装并跑五个镜头
+.\Install.cmd -NoBlender -TestRender
+
+# 仅补缺失的 Skill，等同双击 Install-Skills.cmd。会引导独立 Python，不更新渲染程序
+.\Install.cmd -SkillsOnly
 
 # 重新校验下载，重新解压并修复依赖
 .\Install.cmd -Repair -TestRender
@@ -44,7 +51,7 @@ Get-Command video-director -All
 & "$env:LOCALAPPDATA\VideoDirector\studio-v1\bin\video-director.cmd" doctor --json
 ```
 
-**下载失败或校验不符**　检查网络能否访问 GitHub Releases、PyPI、npm、Node.js、Blender、CTAN、Gyan 和 Remotion。已验证的文件会保留。可从 [下载清单](../install/downloads.json) 中选择对应地址，把同名且校验一致的文件放入 `downloads` 再重试。引导 Python 的地址与校验值在 [bootstrap.ps1](../install/bootstrap.ps1)。不要跳过校验。完整首次安装还要获取 Python 与 npm 包，项目 ZIP 本身不含这些运行库。
+**下载失败或校验不符**　检查网络能否访问 GitHub Releases、codeload.github.com、PyPI、npm、Node.js、Blender、CTAN、Gyan、Chrome for Testing 及 Playwright CDN。已验证的文件会保留。可从 [下载清单](../install/downloads.json) 中选择对应地址，把同名且校验一致的文件放入 `downloads` 再重试。引导 Python 的地址与校验值在 [bootstrap.ps1](../install/bootstrap.ps1)。不要跳过校验。完整首次安装还要获取 Python 与 npm 包，项目 ZIP 本身不含这些运行库。
 
 **画面变黑、显卡不可用或内存紧张**　运行 `video-director hardware` 查看探测结果。尝试 `video-director render .\cut --device cpu --jobs 1 --rebuild --out .\cut\out\retry.mp4`。若自定义场景强制指定硬件，需检查其代码。Web 镜头需要本地打包素材。无头浏览器无法创建 WebGL 时，可尝试设置 `VD_BROWSER` 指向兼容的 Chromium 可执行文件。
 
@@ -52,7 +59,7 @@ Get-Command video-director -All
 
 **字幕、声音或时长**　工程帧数必须为正整数。片段不能超过源视频可用时长。源片音轨不会自动拼接。顶层 `audio` 为独立音轨，过短会补静音，过长会提示调整。字幕必须有内容且不能互相重叠。可用 `video-director speak` 调用 Windows 的本地 SAPI 语音，中文或英文需要对应语言声音。输出默认保留独立 SRT，导出时可勾选烧录。
 
-**更新与移除**　拉取新版后再次运行 `Install.cmd`。卸载前先把示例工程、自编场景和备份另存，关闭所有编辑器与渲染进程。可以在用户环境变量中移除本次新增的 bin 条目，并在检查内容后移除对应安装目录和两个 Skill。需要还原旧 Skill 时先从安装根目录的 `backups` 取回安装前的版本。
+**更新与移除**　拉取新版后再次运行 `Install.cmd` 或 `Install-Light.cmd`。安装器更新自己的运行目录，旧 Skill 原文保留。卸载前先把示例工程、自编场景和备份另存，关闭所有编辑器与渲染进程。可以在用户环境变量中移除本次新增的 bin 条目，根据首次安装报告与个人记录核实哪些 Skill 由本项目新增，保留之前已安装和仍由其他项目使用的 Skill。检查后再移除不需要的文件。
 
 ## 开发者回归测试
 
@@ -60,7 +67,10 @@ Get-Command video-director -All
 
 ```powershell
 cinetic-python tests/test_core.py
+cinetic-python tests/test_skills.py
+cinetic-python tests/turntable.py
 cinetic-python tests/media.py
+skill-python tests/skill_tools.py
 cinetic-python tests/browser.py
 cinetic-python tests/browser.py --screenshots .\build\shots
 ```
@@ -68,4 +78,5 @@ cinetic-python tests/browser.py --screenshots .\build\shots
 - 核心测试检查渲染顺序、并行上限、硬件回退、字幕、编辑冲突、备份、范围请求和下载锁定。
 - 素材测试导入真实图片和视频，检查字幕、缓存、冲突保护、WebM 与 GIF 输出以及短素材的拒绝处理。
 - 浏览器测试实际播放示例，拖放镜头、撤销重做、改时长和分段字幕，刷新页面，拖动右边缘并导出两个 MP4，最后复核帧数和 SRT。
-- 五引擎回归测试使用 `Install.cmd -TestRender`。也可以按首页的命令保留工程以检查每一镜。
+- 转台测试实际执行 Sculta、检查 8 个部件、导入两种模型并通过编辑器预览和导出。`skill_tools.py` 在使用默认安装的可信技能时执行检索、PPTX 提取和图表导出。
+- 多引擎回归测试使用 `Install.cmd -TestRender`。也可以按首页的命令保留工程以检查每一镜。

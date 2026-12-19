@@ -21,6 +21,12 @@ def portable(name, legacy):
 
 NODE = portable("node", "node-v24.24.0-win-x64") / "node.exe"
 BLENDER = portable("blender", "blender-4.5.18-windows-x64") / "blender.exe"
+SCULTA = BASE / "sculta/sculta.exe"
+FEATURES = (
+    json.loads((BASE / "features.json").read_bytes()) if (BASE / "features.json").is_file() else {}
+)
+BLENDER_ENABLED = FEATURES.get("blender", True)
+HAS_BLENDER = BLENDER_ENABLED and BLENDER.is_file()
 MANIM = BASE / "manim" / "Scripts" / "python.exe"
 TEX = BASE / "tex" / "bin" / "windows"
 FFBIN = (
@@ -37,6 +43,14 @@ CHROME = next(
 )
 if (BASE / "browser/chrome-headless-shell.exe").is_file():
     CHROME = BASE / "browser/chrome-headless-shell.exe"
+BUNDLED_CHROME = next(
+    (BASE / "browser").glob(
+        "chromium_headless_shell-*/chrome-headless-shell-win64/chrome-headless-shell.exe"
+    ),
+    None,
+)
+if BUNDLED_CHROME:
+    CHROME = BUNDLED_CHROME
 EDGE = (
     Path(os.environ.get("ProgramFiles(x86)", "C:/Program Files (x86)"))
     / "Microsoft/Edge/Application/msedge.exe"
@@ -48,15 +62,17 @@ os.environ.update(
     VD_HOME=str(BASE),
     CINETIC_STUDIO=str(CIN),
     VD_BROWSER=str(BROWSER),
+    PLAYWRIGHT_BROWSERS_PATH=str(BASE / "browser"),
     PATH=os.pathsep.join(
         map(
             str,
             [
                 FFBIN,
+                SCULTA.parent,
                 TEX,
                 NODE.parent,
                 WEB / "node_modules" / ".bin",
-                BLENDER.parent,
+                *([BLENDER.parent] if HAS_BLENDER else []),
                 MANIM.parent,
                 os.environ["PATH"],
             ],
@@ -133,8 +149,15 @@ STYLES = read(SKILL / "references/styles.json")
 
 
 def style(key):
+    key = str(key).strip().lower()
     for s in STYLES:
-        if str(key).lower() in (s["id"], str(s["index"]), f"{s['index']:02d}", s["name"]):
+        if str(key).lower() in (
+            s["id"],
+            str(s["index"]),
+            f"{s['index']:02d}",
+            s["name"],
+            *s.get("aliases", ()),
+        ):
             return s
     raise ValueError(f"Unknown style {key!r}. Use styles for IDs.")
 
@@ -184,7 +207,19 @@ def doctor():
         ),
     )
     check("ffprobe", lambda: cmd("ffprobe", "-version"))
-    check("Blender", lambda: cmd(BLENDER, "--version"))
+    if BLENDER_ENABLED:
+        check("Blender", lambda: cmd(BLENDER, "--version"))
+    check("Sculta", lambda: cmd(SCULTA, "--version"))
+    check(
+        "Skill tools",
+        lambda: cmd(
+            MANIM,
+            "-I",
+            "-c",
+            "import pptx,docx,openpyxl,pdfplumber,pypdf,reportlab,pymupdf,openai,playwright.sync_api,soundfile,cv2;"
+            "print('PPTX, DOCX, XLSX, PDF, OpenAI SDK, Playwright, audio and OpenCV')",
+        ),
+    )
     check("Manim", lambda: cmd(MANIM, "-c", "import manim;print(manim.__version__)"))
     for name in ["latex", "dvisvgm"]:
         check(name, lambda: cmd(name, "--version"))
@@ -236,5 +271,12 @@ def doctor():
         return f"{len(names)} local font faces"
 
     check("Preview typography", typography)
-    check("styles", lambda: len(STYLES) if len(set(s["id"] for s in STYLES)) == 15 else None)
+    check(
+        "styles",
+        lambda: (
+            len(STYLES)
+            if len(set(s["id"] for s in STYLES)) == len(STYLES) and style("apple")
+            else None
+        ),
+    )
     return results

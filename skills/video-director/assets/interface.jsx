@@ -13,10 +13,12 @@ import {
   cancelRender,
 } from "remotion";
 
-function Film({ look }) {
+function Film({ look, tokens, reduced }) {
   const [pending] = React.useState(() => delayRender("Load Noto Sans SC"));
   React.useEffect(() => {
-    const face = new FontFace("Director SC", "url(" + staticFile("sc720.ttf") + ")", { weight: "720" });
+    const face = new FontFace("Director SC", "url(" + staticFile("sc720.ttf") + ")", {
+      weight: "720",
+    });
     face
       .load()
       .then((loaded) => {
@@ -27,7 +29,7 @@ function Film({ look }) {
   }, [pending]);
   const frame = useCurrentFrame(),
     { width, height, durationInFrames } = useVideoConfig();
-  const u = frame / durationInFrames;
+  const u = reduced ? 1 : frame / durationInFrames;
   const t = interpolate(u, [0.05, 0.8], [0, 1], {
     easing: Easing.bezier(0.16, 1, 0.3, 1),
     extrapolateLeft: "clamp",
@@ -38,8 +40,8 @@ function Film({ look }) {
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: c.ground,
-        color: c.ink,
+        backgroundColor: tokens?.background ?? c.ground,
+        color: tokens?.foreground ?? c.ink,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -55,8 +57,8 @@ function Film({ look }) {
             width: f * (0.08 + 1.45 * t),
             height: f * 1.48,
             overflow: "hidden",
-            background: c.accent,
-            color: c.ground,
+            background: tokens?.primary ?? c.accent,
+            color: tokens?.["primary-foreground"] ?? c.ground,
             whiteSpace: "nowrap",
             textAlign: "center",
             lineHeight: "1.48em",

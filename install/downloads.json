@@ -14,11 +14,12 @@
     "sha256": "a30713554b8fe83e92114d7792a75cbc5204333b6edd886852c82195572a6c34"
   },
   "browser": {
-    "file": "chrome.zip",
+    "file": "chrome-headless-shell-161.zip",
     "urls": [
-      "https://remotion.media/chromium-headless-shell-win-x64-158.0.8127.2.zip?clear"
+      "https://storage.googleapis.com/chrome-for-testing-public/161.0.8219.4/win64/chrome-headless-shell-win64.zip",
+      "https://cdn.playwright.dev/builds/cft/161.0.8219.4/win64/chrome-headless-shell-win64.zip"
     ],
-    "sha256": "58afb19b136b32c36a9b879cedde3d8a05d0f5cfb2e60b6f17b7c0301e10299a"
+    "sha256": "2a8b03eba5c794105abffad9547d80c92264b30057a6191925bfe45e582234f3"
   },
   "ffmpeg": {
     "file": "ffmpeg-2.zip",
@@ -90,5 +91,39 @@
     ],
     "sha256": "177ff6c0f14e5550a3c624247cd1189611d4eb65d000b14944c63d967958abbb",
     "accept": "application/vnd.github.raw+json"
+  },
+  "sculta": {
+    "file": "sculta-0.4.7-windows-x64.zip",
+    "urls": [
+      "https://api.github.com/repos/wrong-nebula/sculta/releases/assets/878731135",
+      "https://github.com/wrong-nebula/sculta/releases/download/v0.4.7/sculta-windows-x86_64.zip"
+    ],
+    "sha256": "e3219806d314595138a8cba5ab9cbee6c8dc3f2d212ceaa5bbff75808eb30eea",
+    "accept": "application/octet-stream"
+  },
+  "vc-runtime": {
+    "file": "chrome.zip",
+    "urls": [
+      "https://remotion.media/chromium-headless-shell-win-x64-158.0.8127.2.zip?clear"
+    ],
+    "sha256": "58afb19b136b32c36a9b879cedde3d8a05d0f5cfb2e60b6f17b7c0301e10299a"
+  },
+  "pw-video": {
+    "file": "pw-video-1013.zip",
+    "urls": [
+      "https://cdn.playwright.dev/dbazure/download/playwright/builds/ffmpeg/1013/ffmpeg-win64.zip",
+      "https://playwright.download.prss.microsoft.com/dbazure/download/playwright/builds/ffmpeg/1013/ffmpeg-win64.zip",
+      "https://cdn.playwright.dev/builds/ffmpeg/1013/ffmpeg-win64.zip"
+    ],
+    "sha256": "0c4ee6c694e9bffea27128ab543ae573466c5245d7d16c054e40115d7d743874"
+  },
+  "pw-ldd": {
+    "file": "pw-ldd-1007.zip",
+    "urls": [
+      "https://cdn.playwright.dev/dbazure/download/playwright/builds/winldd/1007/winldd-win64.zip",
+      "https://playwright.download.prss.microsoft.com/dbazure/download/playwright/builds/winldd/1007/winldd-win64.zip",
+      "https://cdn.playwright.dev/builds/winldd/1007/winldd-win64.zip"
+    ],
+    "sha256": "0069f0d11d4ad6df068a068c003d22fe7dbec192a47bba64b2e115e9c8ce41d8"
   }
 }
