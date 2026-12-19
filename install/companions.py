@@ -134,9 +134,22 @@ def obtain(cache, source, requested):
     raise RuntimeError(f"Could not verify {repo} at {commit[:12]}. Rerun Install.cmd.")
 
 
+def extended(path):
+    """Use Win32 extended paths for deeply nested skill assets and caches."""
+    if os.name != "nt":
+        return path
+    value = str(path.absolute())
+    if value.startswith("\\\\?\\"):
+        return value
+    if value.startswith("\\\\"):
+        return "\\\\?\\UNC\\" + value[2:]
+    return "\\\\?\\" + value
+
+
 @contextmanager
 def staging(dest):
     """Refuse to merge with or replace a user directory, even after a race."""
+    dest = Path(extended(dest))
     with tempfile.TemporaryDirectory(prefix=".vd-", dir=dest.parent) as tmp:
         folder = Path(tmp) / dest.name
         yield folder

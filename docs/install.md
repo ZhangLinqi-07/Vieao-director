@@ -80,3 +80,4 @@ cinetic-python tests/browser.py --screenshots .\build\shots
 - 浏览器测试实际播放示例，拖放镜头、撤销重做、改时长和分段字幕，刷新页面，拖动右边缘并导出两个 MP4，最后复核帧数和 SRT。
 - 转台测试实际执行 Sculta、检查 8 个部件、导入两种模型并通过编辑器预览和导出。`skill_tools.py` 在使用默认安装的可信技能时执行检索、PPTX 提取和图表导出。
 - 多引擎回归测试使用 `Install.cmd -TestRender`。也可以按首页的命令保留工程以检查每一镜。
+- 可选换机测试运行 `cinetic-python tests/portability.py`。它在独立的中文长路径下模拟新用户，复用已下载的压缩包和包管理器缓存，重新安装轻量版并实际渲染五个镜头。只保留 Windows 系统命令的搜索路径，检查已有 4 个技能、补装 15 个、重跑时跳过全部 19 个。测试需要联网和额外的临时磁盘空间，结束后移除临时目录，不改用户 PATH。

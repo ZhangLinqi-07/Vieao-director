@@ -108,12 +108,9 @@ def unpack(root, archive, name, expected, repair):
         return
     print("  Extracting", name)
     with tempfile.TemporaryDirectory(dir=root) as temp:
-        if name == "tex":
-            subprocess.run(
-                [archive, "-y"], cwd=temp, check=True, timeout=900, stdout=subprocess.DEVNULL
-            )
-        else:
-            run(SYSTEM / "tar.exe", "-xf", archive, "-C", temp)
+        # Windows tar can read the 7z payload in the pinned TinyTeX SFX. The
+        # bundled self-extractor truncates deeply nested paths near MAX_PATH.
+        run(SYSTEM / "tar.exe", "-xf", archive, "-C", temp)
         if name == "sculta":
             folder = Path(temp) / "sculta"
             folder.mkdir()

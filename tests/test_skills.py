@@ -21,9 +21,10 @@ import design, runtime as rt, models, director
 
 class Installer(unittest.TestCase):
     def setUp(self):
-        temp = tempfile.TemporaryDirectory()
+        base = Path(tempfile.gettempdir())
+        temp = tempfile.TemporaryDirectory(dir=cp.extended(base))
         self.addCleanup(temp.cleanup)
-        self.root = Path(temp.name)
+        self.root = base / Path(temp.name).name
         self.dest = self.root / "Codex" / "skills"
         self.agent = self.root / ".agents/skills"
         self.system = self.dest / ".system"
@@ -80,6 +81,18 @@ class Installer(unittest.TestCase):
         self.assertEqual(before, snapshot())
         report = json.loads((self.root / "skill-report.json").read_bytes())
         self.assertEqual({v["action"] for v in report["skills"].values()}, {"skipped"})
+
+    def test_deeply_nested_skill_files(self):
+        # Some skills include test fixtures with more than 160 relative characters.
+        inner = "examples/" + "a" * 100 + "/" + "b" * 100 + "/example.txt"
+        with ZipFile(self.z, "a") as archive:
+            archive.writestr("abc/sub/" + inner, "long path")
+            self.spec["sha256"] = cp.fingerprint(archive, cp.entries(archive, self.spec))
+        self.assertEqual(self.perform(), [])
+        file = Path(cp.extended(self.dest / "new-skill")) / inner
+        self.assertEqual(file.read_text(), "long path")
+        self.assertEqual(self.perform(), [])
+        self.assertEqual(self.fetches, 1)
 
     def test_skip_alias_agent_and_builtins(self):
         self.existing(self.agent, "new-skill", "alias")
