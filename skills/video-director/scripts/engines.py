@@ -171,8 +171,16 @@ def generate(job, d):
     elif engine == "manim":
         env = dict(os.environ, VD_JOB=json.dumps(job, ensure_ascii=False), LC_ALL="C", LANG="C")
         env.pop("PYTHONPATH", None)
-        # Kpathsea may reject non-ASCII TEXMF_OUTPUT_DIRECTORY on Windows.
+        # Some Kpathsea builds misread a non-ASCII Windows user profile.
+        # Anchor paths to our disposable working directory, next to TinyTeX.
         with tempfile.TemporaryDirectory(dir=rt.BASE, prefix="math-") as mathdir:
+            if os.name == "nt" and (rt.BASE / "tex/texmf-dist").is_dir():
+                env.update(
+                    TEXMFROOT="../tex",
+                    TEXMFCNF="../tex;../tex/texmf-dist/web2c",
+                    TEXFORMATS="../tex/texmf-var/web2c//",
+                    TEXMF="{../tex/texmf-config,../tex/texmf-var,../tex/texmf-local,../tex/texmf-dist}",
+                )
             rt.call(
                 [
                     rt.MANIM,
