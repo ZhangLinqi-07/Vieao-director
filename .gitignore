@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+*.log
+*.part
+.DS_Store
+.env
+.env.*
+/projects/
+/build/
+/dist/
+.vscode/
+.idea/
+.impeccable/
